@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  role          String   @default("GUEST") // GUEST | HOST | ADMIN
+  firstName     String   @default("")
+  lastName      String   @default("")
+  fullName      String
+  email         String   @unique
+  passwordHash  String   @default("lokafy123")
+  phone         String?
+  country       String?
+  avatarUrl     String?
+  avatarColor   String   @default("#0aa6bf")
+  hearAboutUs   String?
+  preferredLang String   @default("uz")
+  createdAt     DateTime @default(now())
+
+  hostProfile   HostProfile?
+  guestBookings BookingRequest[] @relation("GuestBookings")
+  hostBookings  BookingRequest[] @relation("HostBookings")
+  sentMessages  Message[]
+  notifications Notification[]
+  reviewsGiven  Review[]         @relation("GuestReviews")
+}
+
+model HostProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  city           String   // Toshkent | Samarqand | Buxoro | Xiva | Farg'ona
+  tagline        String
+  bio            String
+  hourlyRateUsd  Int      @default(15)
+  isVerified     Boolean  @default(true)
+  kycStatus      String   @default("APPROVED")
+  selfEmployed   Boolean  @default(true)
+  ratingAvg      Float    @default(5.0)
+  reviewsCount   Int      @default(0)
+  responseMins   Int      @default(10)
+  telegramHandle String?
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categories HostCategory[]
+  languages  HostLanguage[]
+  reviews    Review[]
+}
+
+model Category {
+  id     String @id @default(cuid())
+  slug   String @unique
+  nameUz String
+  nameEn String
+  icon   String
+
+  hosts    HostCategory[]
+  bookings BookingCategory[]
+}
+
+model HostCategory {
+  hostProfileId String
+  categoryId    String
+
+  hostProfile HostProfile @relation(fields: [hostProfileId], references: [id], onDelete: Cascade)
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([hostProfileId, categoryId])
+}
+
+model HostLanguage {
+  id            String @id @default(cuid())
+  hostProfileId String
+  langCode      String
+  langName      String
+  level         String
+
+  hostProfile HostProfile @relation(fields: [hostProfileId], references: [id], onDelete: Cascade)
+}
+
+model BookingRequest {
+  id             String   @id @default(cuid())
+  guestId        String
+  hostUserId     String?
+  type           String   // BROADCAST | DIRECT
+  city           String
+  startDate      String
+  startTime      String
+  durationHours  Int      @default(3)
+  groupSize      Int      @default(2)
+  languageCode   String   @default("en")
+  notes          String?
+  totalPriceUsd  Int
+  platformFeeUsd Int
+  hostPayoutUsd  Int
+  status         String   @default("OPEN") // OPEN | PENDING_HOST | ASSIGNED | CONFIRMED | COMPLETED | CANCELLED
+  paymentMethod  String?
+  escrowStatus   String   @default("UNPAID") // UNPAID | HELD_ESCROW | RELEASED | REFUNDED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  guest         User              @relation("GuestBookings", fields: [guestId], references: [id])
+  host          User?             @relation("HostBookings", fields: [hostUserId], references: [id])
+  categories    BookingCategory[]
+  messages      Message[]
+  notifications Notification[]
+  review        Review?
+}
+
+model BookingCategory {
+  bookingId  String
+  categoryId String
+
+  booking  BookingRequest @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([bookingId, categoryId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  bookingId String
+  senderId  String
+  content   String
+  createdAt DateTime @default(now())
+
+  booking BookingRequest @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  sender  User           @relation(fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  bookingId String?
+  type      String
+  title     String
+  body      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking BookingRequest? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id            String   @id @default(cuid())
+  bookingId     String   @unique
+  guestId       String
+  hostProfileId String
+  rating        Int
+  comment       String
+  createdAt     DateTime @default(now())
+
+  booking     BookingRequest @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  guest       User           @relation("GuestReviews", fields: [guestId], references: [id])
+  hostProfile HostProfile    @relation(fields: [hostProfileId], references: [id], onDelete: Cascade)
+}
