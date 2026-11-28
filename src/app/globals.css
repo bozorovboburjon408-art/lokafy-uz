@@ -1,12 +1,306 @@
 @import "tailwindcss";
 
+/*
+  Meezbon.uz design system, palette "Feruza" (60 / 30 / 10):
+    60  surface   #F2F6F7  light surfaces: pages, cards, forms, dashboards
+    30  brand     #0C5468  Samarkand turquoise: nav, hero, footer, dark bands
+    10  accent    #F2A93B  saffron: primary action, active state, badges
+    text ink      #0D1B2A  headings and body; muted #4A5A68 for secondary text
+  Saffron is never text on light surfaces (1.8:1); on brand only at large size.
+  Status colours are separate from the brand (see StatusPill).
+  Type: Inter Tight (display + UI), Source Serif 4 (editorial italic).
+*/
 @theme inline {
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
   --font-league: var(--font-league), sans-serif;
-  --font-nunito: var(--font-nunito), sans-serif;
+  /* Legacy aliases for pages not yet redesigned. */
+  --font-nunito: var(--font-inter-tight), system-ui, sans-serif;
+  --font-gate: var(--font-inter-tight), system-ui, sans-serif;
+
+  --color-surface: #f2f6f7;
+  --color-card: #ffffff;
+  --color-brand: #0c5468;
+  --color-brand-deep: #0a4556;
+  --color-brand-light: #9fd3da;
+  --color-ink: #0d1b2a;
+  --color-muted: #4a5a68;
+  --color-line: #d9e3e6;
+  --color-sun: #f2a93b;
+  --color-sun-deep: #e0952a;
+  --color-white: #ffffff;
+
+  /* Earlier token names, remapped to Feruza so older classes stay consistent. */
+  --color-lake: #0c5468;
+  --color-lake-deep: #0a4556;
+  --color-lake-light: #9fd3da;
+  --color-navy: #0d1b2a;
+  --color-navy-2: #0a4556;
+  --color-lapis: #0d1b2a;
+  --color-lapis-deep: #0d1b2a;
+  --color-lapis-mist: #9fd3da;
+  --color-lime: #ffffff;
+  --color-lime-shade: #f2f6f7;
+  --color-ink-soft: #4a5a68;
+  --color-apricot: #f2a93b;
+  --color-apricot-deep: #e0952a;
+  --color-silver: #9fd3da;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #0c5468 #f2f6f7;
+  background: #0a4556;
 }
 
 body {
-  background-color: #ffffff;
-  color: #444444;
-  font-family: var(--font-nunito), sans-serif;
+  background-color: #f2f6f7;
+  color: #0d1b2a;
+}
+
+::selection {
+  background: #f2a93b;
+  color: #0d1b2a;
+}
+
+:focus-visible {
+  outline: 2px solid #0c5468;
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.22em;
+}
+
+@layer components {
+  /* ---------- Card on light surfaces ---------- */
+  .card {
+    background: #ffffff;
+    border: 1px solid #d9e3e6;
+    box-shadow:
+      0 1px 2px rgb(13 27 42 / 0.04),
+      0 10px 28px rgb(13 27 42 / 0.06);
+  }
+  /* ---------- Floating nav: brand glass, readable on photos and light pages ---------- */
+  .nav-bar {
+    background: rgb(12 84 104 / 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: 0 10px 30px rgb(10 69 86 / 0.25);
+  }
+  /* ---------- Liquid glass (after H2) ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 0.2),
+        rgb(255 255 255 / 0.06)
+      ),
+      rgb(12 31 58 / 0.22);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 18px 40px rgb(6 16 32 / 0.25);
+  }
+  .glass-dark {
+    position: relative;
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 0.1),
+        rgb(255 255 255 / 0.03)
+      ),
+      rgb(12 31 58 / 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: #0a4556;
+      backdrop-filter: none;
+    }
+    .glass-dark {
+      background: #0a4556;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ---------- Rolling pill button (after A8 + H2) ---------- */
+  .btn-roll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3.25rem;
+    padding: 0 0.375rem 0 1.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s ease;
+  }
+  .btn-roll:active {
+    transform: scale(0.98);
+  }
+  .btn-sun {
+    background: #f2a93b;
+    color: #0d1b2a;
+  }
+  .btn-sun:hover {
+    background: #e0952a;
+  }
+  .btn-white {
+    background: #ffffff;
+    color: #0d1b2a;
+  }
+  .btn-white:hover {
+    background: #f2a93b;
+  }
+  /* Secondary action on light surfaces. */
+  .btn-brand {
+    background: #0c5468;
+    color: #ffffff;
+  }
+  .btn-brand:hover {
+    background: #0a4556;
+  }
+  .btn-brand .btn-dot {
+    background: #ffffff;
+    color: #0c5468;
+  }
+  .btn-label {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    height: 1.4em;
+    line-height: 1.4em;
+  }
+  .btn-label > span {
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-label > span + span {
+    position: absolute;
+    inset: 0;
+    transform: translateY(105%);
+  }
+  .btn-roll:hover .btn-label > span:first-child,
+  .btn-roll:focus-visible .btn-label > span:first-child {
+    transform: translateY(-105%);
+  }
+  .btn-roll:hover .btn-label > span + span,
+  .btn-roll:focus-visible .btn-label > span + span {
+    transform: translateY(0);
+  }
+  .btn-dot {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: #0d1b2a;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .btn-dot svg {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-roll:hover .btn-dot svg,
+  .btn-roll:focus-visible .btn-dot svg {
+    transform: rotate(-45deg) scale(1.1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-label > span,
+    .btn-dot svg {
+      transition: none;
+    }
+  }
+
+  /* ---------- Bracket label (after H7) ---------- */
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+/* ---------- Statement: words fill in as they scroll into place ---------- */
+.fill-word {
+  color: #0d1b2a;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fill-word {
+      animation-name: word-fill;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 42%;
+    }
+  }
+}
+@keyframes word-fill {
+  from {
+    color: rgb(13 27 42 / 0.18);
+  }
+  to {
+    color: #0d1b2a;
+  }
+}
+
+/* ---------- Hero entrance (content visible by default) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 0.1s;
+  }
+  .rise-3 {
+    animation-delay: 0.2s;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Horizontal lane ---------- */
+.lane {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #f2a93b transparent;
+}
+.lane > * {
+  scroll-snap-align: start;
+}
+
+/* ---------- Knock: navy circle spreads from the button before navigating ---------- */
+.knock {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0c5468;
+  clip-path: circle(0 at var(--kx) var(--ky));
+  animation: knock 0.6s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes knock {
+  to {
+    clip-path: circle(150% at var(--kx) var(--ky));
+  }
 }

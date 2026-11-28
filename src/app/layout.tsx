@@ -1,23 +1,33 @@
 import type { Metadata } from "next";
-import { League_Spartan, Nunito_Sans } from "next/font/google";
+import { Inter_Tight, League_Spartan, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/context/AuthContext";
+import { SessionProvider } from "@/context/SessionContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 
+// Bold grotesque for display and UI.
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+// Editorial serif, used in italic for single emphasised phrases.
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+});
+
+// Legacy heading face, still used by pages not yet redesigned.
 const leagueSpartan = League_Spartan({
   variable: "--font-league",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-});
-
-const nunitoSans = Nunito_Sans({
-  variable: "--font-nunito",
-  subsets: ["latin", "cyrillic"],
-  weight: ["300", "400", "600", "700"],
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Lokafy.uz — O'zbekiston shaharlarida mahalliy aholi bilan shaxsiy sayrlar",
+  title: "Meezbon.uz — O'zbekiston shaharlarida mahalliy aholi bilan shaxsiy sayrlar",
   description:
     "Jadvalingiz va qiziqishlaringizga moslashtirilgan, mahalliy aholi bilan shaxsiy piyoda sayrlar.",
 };
@@ -30,11 +40,11 @@ export default function RootLayout({
   return (
     <html
       lang="uz"
-      className={`${leagueSpartan.variable} ${nunitoSans.variable} h-full antialiased scroll-smooth`}
+      className={`${interTight.variable} ${sourceSerif.variable} ${leagueSpartan.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#444] font-nunito">
+      <body className="min-h-full flex flex-col bg-lake text-white font-sans">
         <LanguageProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <SessionProvider>{children}</SessionProvider>
         </LanguageProvider>
       </body>
     </html>
