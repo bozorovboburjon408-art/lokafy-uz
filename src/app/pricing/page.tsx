@@ -1,198 +1,176 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import LokafyNavbar from "@/components/LokafyNavbar";
-import LokafyFooter from "@/components/LokafyFooter";
-import { useLanguage } from "@/context/LanguageContext";
+import React, { useMemo, useState } from "react";
+import AppShell from "@/components/app/AppShell";
+import RollButton from "@/components/RollButton";
+import { ChipButton, Panel, PageHeader, Stepper } from "@/components/app/ui";
+import { DURATIONS, MAX_GROUP, formatUsd, formatUzs, quote } from "@/lib/pricing";
+import { useAppT } from "@/lib/i18n-app";
 
 export default function PricingPage() {
-  const { t } = useLanguage();
-  const [hours, setHours] = useState(3);
-  const [groupSize, setGroupSize] = useState(2);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const hourlyRate = groupSize > 4 ? 19 : 16;
-  const totalUsd = hourlyRate * hours;
-  const totalUzs = String(totalUsd * 12850).replace(
-    /\B(?=(\d{3})+(?!\d))/g,
-    " "
+  const { t, locale } = useAppT();
+  const [duration, setDuration] = useState(3);
+  const [adults, setAdults] = useState(2);
+  const [children, setChildren] = useState(1);
+  const calc = useMemo(
+    () => quote({ durationHours: duration, party: { adults, children, infants: 0 } }),
+    [duration, adults, children]
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white font-nunito text-[#444]">
-      <LokafyNavbar />
+    <AppShell wide>
+      <PageHeader title={t.pricing.title} lead={t.pricing.lead} />
+      <p className="mt-4 text-ink max-w-[70ch]">{t.pricing.split}</p>
 
-      <main className="grow container mx-auto px-6 pt-32 pb-20 max-w-5xl">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h1 className="font-league text-4xl md:text-6xl font-bold text-[#444]">
-            {t.pricing.title}
-          </h1>
-          <p className="text-[#6c6c73] text-lg mt-3">
-            {t.pricing.subtitle}
-          </p>
-        </div>
-
-        {/* Interactive Calculator */}
-        <section className="bg-[#F4F9FA] border border-[#0aa6bf]/25 rounded-xl p-6 md:p-10 mb-14">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-[#444] mb-2">
-                  {t.pricing.durationLabel}{" "}
-                  <span className="text-[#0aa6bf]">
-                    {hours} {t.common.hourUnit}
-                  </span>
-                </label>
-                <div className="grid grid-cols-5 gap-2">
-                  {[2, 3, 4, 5, 6].map((h) => (
-                    <button
-                      type="button"
-                      key={h}
-                      onClick={() => setHours(h)}
-                      className={`py-2.5 rounded font-bold text-sm border transition cursor-pointer ${
-                        hours === h
-                          ? "bg-[#0aa6bf] text-white border-[#0aa6bf]"
-                          : "bg-white text-[#555] border-gray-300 hover:border-[#0aa6bf]"
-                      }`}
-                    >
-                      {h} {t.common.hourUnit}
-                    </button>
+      <div className="mt-10 grid lg:grid-cols-[minmax(0,1fr)_400px] gap-6 items-start">
+        <Panel>
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[560px] text-sm md:text-base tabular-nums">
+              <caption className="sr-only">{t.pricing.title}</caption>
+              <thead>
+                <tr className="text-muted">
+                  <th scope="col" className="text-left font-medium py-2 pr-3">{t.host.duration}</th>
+                  {Array.from({ length: MAX_GROUP }, (_, i) => (
+                    <th key={i} scope="col" className="text-right font-medium py-2 px-2">{t.host.people(i + 1)}</th>
                   ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-[#444] mb-2">
-                  {t.pricing.groupSizeLabel}{" "}
-                  <span className="text-[#0aa6bf]">
-                    {groupSize} {t.common.personUnit}
-                  </span>
-                </label>
-                <div className="grid grid-cols-6 gap-2">
-                  {[1, 2, 3, 4, 5, 6].map((g) => (
-                    <button
-                      type="button"
-                      key={g}
-                      onClick={() => setGroupSize(g)}
-                      className={`py-2.5 rounded font-bold text-sm border transition cursor-pointer ${
-                        groupSize === g
-                          ? "bg-[#0aa6bf] text-white border-[#0aa6bf]"
-                          : "bg-white text-[#555] border-gray-300 hover:border-[#0aa6bf]"
-                      }`}
-                    >
-                      {g}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                </tr>
+              </thead>
+              <tbody>
+                {DURATIONS.map((d) => (
+                  <tr key={d} className="border-t border-line">
+                    <th scope="row" className="text-left font-semibold py-3 pr-3">{t.common.hours(d)}</th>
+                    {Array.from({ length: MAX_GROUP }, (_, i) => (
+                      <td key={i} className={`text-right py-3 px-2 ${d === duration && i + 1 === adults ? "text-brand font-bold" : ""}`}>
+                        {formatUsd(quote({ durationHours: d, party: { adults: i + 1, children: 0, infants: 0 } }).tourUsd)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-8 grid md:grid-cols-2 gap-6">
+            <div>
+              <h2 className="font-display font-bold text-xl">{t.pricing.extraPeople}</h2>
+              <p className="mt-2 text-ink leading-relaxed">{t.pricing.extraPeopleNote}</p>
             </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-7 text-center shadow-sm">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#6c6c73]">
-                {t.pricing.estimateHeading}
-              </div>
-              <div className="font-league text-5xl font-extrabold text-[#0aa6bf] mt-2">
-                ${totalUsd} USD
-              </div>
-              <div className="text-sm text-[#6c6c73] mt-1">
-                ~ {totalUzs} {t.pricing.somUnit} ({hours} {t.common.hourUnit} ·{" "}
-                {groupSize} {t.common.personUnit})
-              </div>
-              <div className="text-xs text-[#3cba94] font-semibold mt-3">
-                ✓ {t.pricing.escrowNote}
-              </div>
-              <Link
-                href="/booking"
-                className="mt-6 block w-full py-3 rounded bg-[#ed327d] hover:bg-[#cc2a6b] text-white font-bold transition"
-              >
-                {t.pricing.bookBtn}
-              </Link>
+            <div>
+              <h2 className="font-display font-bold text-xl">{t.pricing.kids}</h2>
+              <p className="mt-2 text-ink leading-relaxed">{t.pricing.kidsNote}</p>
             </div>
           </div>
-        </section>
+          <div className="mt-6 rounded-2xl bg-ink/5 p-4">
+            <p className="font-semibold">{t.pricing.example}</p>
+            <p className="mt-1 text-ink">{t.pricing.exampleText}</p>
+          </div>
+          <p className="mt-4 text-sm text-muted">{t.host.seasonNote} {t.pricing.tips}</p>
+        </Panel>
 
-        {/* 3 Preset Tiers */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          {t.pricing.tiers.map((plan) => {
-            const isFeatured = "featured" in plan && Boolean(plan.featured);
-            return (
-              <div
-                key={plan.title}
-                className={`rounded-lg p-7 border flex flex-col justify-between ${
-                  isFeatured
-                    ? "border-[#0aa6bf] ring-1 ring-[#0aa6bf] shadow-md"
-                    : "border-gray-200"
-                }`}
-              >
-                <div>
-                  {isFeatured && (
-                    <span className="inline-block text-xs font-bold uppercase text-[#0aa6bf] mb-2">
-                      {t.pricing.mostPopular}
-                    </span>
-                  )}
-                  <h2 className="text-xl font-bold text-[#444]">{plan.title}</h2>
-                  <div className="mt-3 mb-3">
-                    <span className="font-league text-4xl font-extrabold text-[#333]">
-                      {plan.price}
-                    </span>
-                    <span className="text-sm text-[#6c6c73]">
-                      {" "}
-                      {t.pricing.perGroup}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#6c6c73] leading-relaxed">
-                    {plan.desc}
-                  </p>
-                </div>
-                <Link
-                  href="/booking"
-                  className={`mt-6 block text-center py-2.5 rounded font-semibold text-sm transition ${
-                    isFeatured
-                      ? "bg-[#ed327d] hover:bg-[#cc2a6b] text-white"
-                      : "border border-[#0aa6bf] text-[#0aa6bf] hover:bg-[#0aa6bf] hover:text-white"
-                  }`}
-                >
-                  {t.pricing.orderBtn}
-                </Link>
-              </div>
-            );
-          })}
-        </section>
-
-        {/* FAQ Accordion */}
-        <section className="max-w-3xl mx-auto">
-          <h2 className="font-league text-3xl font-bold text-[#444] text-center mb-8">
-            {t.pricing.faqTitle}
-          </h2>
-          <div className="space-y-3">
-            {t.pricing.faqs.map((item, idx) => (
-              <div
-                key={item.q}
-                className="border border-gray-200 rounded-lg overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full text-left px-5 py-4 font-bold text-[#333] flex items-center justify-between bg-white hover:bg-gray-50 cursor-pointer"
-                >
-                  <span>{item.q}</span>
-                  <span className="text-[#0aa6bf] text-lg">
-                    {openFaq === idx ? "−" : "+"}
-                  </span>
-                </button>
-                {openFaq === idx && (
-                  <div className="px-5 pb-4 text-sm text-[#6c6c73] leading-relaxed bg-white">
-                    {item.a}
-                  </div>
-                )}
-              </div>
+        <Panel className="lg:sticky lg:top-28">
+          <h2 className="font-display font-bold text-2xl">{t.booking.breakdown}</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {DURATIONS.map((d) => (
+              <ChipButton key={d} on={duration === d} onClick={() => setDuration(d)}>{t.common.hours(d)}</ChipButton>
             ))}
           </div>
-        </section>
-      </main>
+          <div className="mt-5 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">{t.booking.adults}</span>
+              <Stepper id="pc-adults" label={t.booking.adults} value={adults} min={1} max={MAX_GROUP - children} onChange={setAdults} />
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">{t.booking.children} <span className="text-xs text-muted">{t.booking.childrenHint}</span></span>
+              <Stepper id="pc-children" label={t.booking.children} value={children} min={0} max={MAX_GROUP - adults} onChange={setChildren} />
+            </div>
+          </div>
+          <dl className="mt-6 grid grid-cols-[1fr_auto] gap-y-2 tabular-nums">
+            <dt className="text-muted">{t.booking.total}</dt>
+            <dd className="font-display font-bold text-3xl">{formatUsd(calc.totalUsd)}</dd>
+            <dt className="text-muted text-sm">≈</dt>
+            <dd className="text-muted text-sm text-right">{formatUzs(calc.totalUzs, locale)}</dd>
+            <dt className="text-muted">{t.booking.hostGets} (70%)</dt>
+            <dd className="text-right">{formatUsd(calc.hostUsd)}</dd>
+            <dt className="text-muted">{t.booking.platformGets} (30%)</dt>
+            <dd className="text-right">{formatUsd(calc.platformUsd)}</dd>
+          </dl>
+          <div className="mt-6">
+            <RollButton href="/hosts" className="w-full justify-between">{t.search.title}</RollButton>
+          </div>
+        </Panel>
+      </div>
 
-      <LokafyFooter />
-    </div>
+      <section className="mt-12 grid lg:grid-cols-2 gap-6">
+        <Panel>
+          <h2 className="font-display font-bold text-2xl">{t.pricing.escrow}</h2>
+          <ol className="mt-4 flex flex-col gap-3">
+            {t.pricing.escrowSteps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="w-7 h-7 shrink-0 rounded-full bg-sun text-navy text-sm font-bold grid place-items-center">{i + 1}</span>
+                <span className="text-ink leading-relaxed">{s}</span>
+              </li>
+            ))}
+          </ol>
+          <h3 className="mt-8 font-display font-bold text-xl">{t.pricing.payments}</h3>
+          <dl className="mt-3 flex flex-col gap-3">
+            {(["local", "foreign", "russia"] as const).map((r) => (
+              <div key={r}>
+                <dt className="font-semibold">{t.region[r]}</dt>
+                <dd className="text-sm text-muted">{t.regionNote[r]}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+
+        <div className="flex flex-col gap-6">
+          <Panel>
+            <h2 className="font-display font-bold text-2xl">{t.pricing.cancellation}</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-muted text-left">
+                    <th scope="col" className="font-medium py-2 pr-3">{t.pricing.situation}</th>
+                    <th scope="col" className="font-medium py-2 px-2">{t.pricing.toGuest}</th>
+                    <th scope="col" className="font-medium py-2 pl-2">{t.pricing.toHost}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.pricing.rows.map((row) => (
+                    <tr key={row[0]} className="border-t border-line align-top">
+                      <td className="py-2.5 pr-3">{row[0]}</td>
+                      <td className="py-2.5 px-2 tabular-nums">{row[1]}</td>
+                      <td className="py-2.5 pl-2">{row[2]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+          <Panel>
+            <h2 className="font-display font-bold text-2xl">{t.pricing.responseTitle}</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-muted text-left">
+                    {t.pricing.responseHead.map((h) => (
+                      <th key={h} scope="col" className="font-medium py-2 pr-3">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.pricing.responseRows.map((row) => (
+                    <tr key={row[0]} className="border-t border-line">
+                      {row.map((c, i) => (
+                        <td key={i} className="py-2.5 pr-3">{c}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-sm text-muted">{t.pricing.responseNote}</p>
+          </Panel>
+        </div>
+      </section>
+    </AppShell>
   );
 }

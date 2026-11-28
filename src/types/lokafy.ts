@@ -141,7 +141,7 @@ export const CITY_CATALOG: CityCatalogItem[] = [
     shortDesc:
       "Chorsu bozori, bezatilgan metro bekatlari, sovet modernizmi va zamonaviy qirgʻoqlar.",
     about:
-      "Toshkent — qadimiy Sharq ruhiyati va zamonaviy megapolis hayoti uygʻunlashgan shahar. Mahalliy Lokafyer bilan poytaxtning mashhur metro bekatlaridan tortib, Shayx Abulqosimxon madrasasi, Knyaz Romanov saroyi va kechki Seoul Mun qirgʻogʻigacha hech qanday shablonsiz sayr qilasiz.",
+      "Toshkent — qadimiy Sharq ruhiyati va zamonaviy megapolis hayoti uygʻunlashgan shahar. Mahalliy mezbon bilan poytaxtning mashhur metro bekatlaridan tortib, Shayx Abulqosimxon madrasasi, Knyaz Romanov saroyi va kechki Seoul Mun qirgʻogʻigacha hech qanday shablonsiz sayr qilasiz.",
     highlights: [
       {
         title: "Toshkent metropoliteni",

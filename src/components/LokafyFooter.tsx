@@ -7,141 +7,107 @@ import { CITY_CATALOG } from "@/types/lokafy";
 import { useLanguage } from "@/context/LanguageContext";
 import { LOCALE_OPTIONS, localizeCityName } from "@/lib/i18n";
 
+const footLink = "text-lime/80 hover:text-lime transition-colors";
+
 export default function LokafyFooter() {
   const { locale, setLocale, t } = useLanguage();
 
   return (
-    <footer className="font-nunito bg-[#F4F6F9] text-[#555] border-t border-gray-200 mt-auto">
-      <div className="container mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-          {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-3">
-            <LokafyLogo className="h-9" />
-            <p className="text-sm text-[#6c6c73] max-w-sm leading-relaxed">
+    <footer className="bg-brand-deep text-white mt-auto">
+      <div className="max-w-[1280px] mx-auto px-6 md:px-10 pt-16 pb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-12">
+          <div>
+            <LokafyLogo className="h-9" inverted />
+            <p className="mt-5 text-white/80 max-w-sm leading-relaxed">
               {t.footer.tagline}
             </p>
           </div>
 
-          {/* Cities */}
-          <div className="flex flex-col space-y-2 text-sm">
-            <h3 className="mb-1 font-semibold uppercase text-xs tracking-wider text-neutral-600">
+          <div>
+            <h3 className="font-gate font-semibold text-xl text-lime">
               {t.footer.citiesHeading}
             </h3>
-            {CITY_CATALOG.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/cities/${c.slug}`}
-                className="hover:text-[#0aa6bf] transition-colors"
-              >
-                {localizeCityName(c.name, locale)}
-              </Link>
-            ))}
+            <ul className="mt-4 space-y-2.5 text-[15px]">
+              {CITY_CATALOG.map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/cities/${c.slug}`} className={footLink}>
+                    {localizeCityName(c.name, locale)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Company & Join Us */}
-          <div className="flex flex-col space-y-2 text-sm">
-            <h3 className="mb-1 font-semibold uppercase text-xs tracking-wider text-neutral-600">
+          <div>
+            <h3 className="font-gate font-semibold text-xl text-lime">
               {t.footer.companyHeading}
             </h3>
-            <Link
-              href="/auth/register?role=HOST"
-              className="hover:text-[#0aa6bf] transition-colors font-semibold"
-            >
-              {t.footer.becomeLokafyer}
-            </Link>
-            <Link
-              href="/pricing"
-              className="hover:text-[#0aa6bf] transition-colors"
-            >
-              {t.footer.pricing}
-            </Link>
-            <Link
-              href="/reviews"
-              className="hover:text-[#0aa6bf] transition-colors"
-            >
-              {t.footer.reviews}
-            </Link>
-            <Link
-              href="/#how-it-works"
-              className="hover:text-[#0aa6bf] transition-colors"
-            >
-              {t.footer.howItWorks}
-            </Link>
+            <ul className="mt-4 space-y-2.5 text-[15px]">
+              <li>
+                <Link href="/auth/register?role=HOST" className={footLink}>
+                  {t.footer.becomeLokafyer}
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing" className={footLink}>
+                  {t.footer.pricing}
+                </Link>
+              </li>
+              <li>
+                <Link href="/reviews" className={footLink}>
+                  {t.footer.reviews}
+                </Link>
+              </li>
+              <li>
+                <Link href="/#how-it-works" className={footLink}>
+                  {t.footer.howItWorks}
+                </Link>
+              </li>
+            </ul>
           </div>
 
-          {/* We Accept (Balanced 2x2 Grid — zero orphan wrapping) */}
-          <div className="flex flex-col shrink-0">
-            <h3 className="mb-3 font-semibold uppercase text-xs tracking-wider text-neutral-600">
+          <div>
+            <h3 className="font-gate font-semibold text-xl text-lime">
               {t.footer.weAcceptHeading}
             </h3>
-            <div className="grid grid-cols-2 gap-2 max-w-[190px]">
-              <div className="flex items-center justify-center rounded-md h-8 bg-[#1a1f71] text-white text-[11px] font-bold tracking-wider">
-                VISA
-              </div>
-              <div className="flex items-center justify-center rounded-md h-8 bg-[#1a1a2e] text-white text-[11px] font-bold">
-                Mastercard
-              </div>
-              <div className="flex items-center justify-center rounded-md h-8 bg-[#00cccc] text-white text-[11px] font-bold">
-                Payme
-              </div>
-              <div className="flex items-center justify-center rounded-md h-8 bg-[#0077ff] text-white text-[11px] font-bold">
-                CLICK
-              </div>
-            </div>
-            <p className="text-xs text-neutral-500 mt-2.5 italic">
+            <p className="mt-4 text-[15px] text-lime/80">
+              Visa, Mastercard, Payme, Click
+            </p>
+            <p className="mt-2 text-sm text-white/75 leading-relaxed">
               {t.footer.escrowNote}
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Copyright Bar */}
-      <div className="bg-[#E5E9EF] py-4">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-[#555]">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-1">
-            <span>©</span>
-            <Link href="/" className="font-semibold hover:text-[#0aa6bf]">
-              Lokafy.uz
-            </Link>
-            <span>2026</span>
-            <span className="mx-1 opacity-40">·</span>
-            <Link href="/pricing" className="hover:text-[#0aa6bf]">
-              {t.footer.pricing}
-            </Link>
-            <span className="mx-1 opacity-40">·</span>
-            <Link href="/cities" className="hover:text-[#0aa6bf]">
-              {t.footer.allCities}
-            </Link>
-            <span className="mx-1 opacity-40">·</span>
-            <Link href="/reviews" className="hover:text-[#0aa6bf]">
-              {t.footer.reviews}
-            </Link>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <span className="text-xs text-neutral-600">
-              {CITY_CATALOG.slice(0, 5)
-                .map((c) => localizeCityName(c.name, locale))
-                .join(" · ")}
-            </span>
-            <div className="inline-flex items-center gap-1 border border-gray-300 bg-white rounded-md p-0.5">
-              {LOCALE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => setLocale(opt.code)}
-                  className={`px-2 py-0.5 rounded text-xs font-bold transition cursor-pointer ${
-                    locale === opt.code
-                      ? "bg-[#0aa6bf] text-white"
-                      : "text-[#555] hover:text-[#0aa6bf]"
-                  }`}
-                >
-                  {opt.shortLabel}
-                </button>
-              ))}
-            </div>
+        <div className="mt-16 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-white/75">
+          <p>© 2026 Meezbon.uz</p>
+          <div
+            className="flex items-center gap-2"
+            role="group"
+            aria-label={t.nav.languageLabel}
+          >
+            {LOCALE_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                aria-pressed={locale === opt.code}
+                onClick={() => setLocale(opt.code)}
+                className={`h-9 px-3.5 rounded-full text-xs font-semibold cursor-pointer ${
+                  locale === opt.code ? "bg-sun text-navy" : "bg-white/12 text-white hover:bg-white/22"
+                }`}
+              >
+                {opt.shortLabel}
+              </button>
+            ))}
           </div>
         </div>
+      </div>
+
+      {/* The name, edge to edge (sized for 7 letters) */}
+      <div aria-hidden className="overflow-hidden select-none">
+        <p className="font-display font-extrabold uppercase text-white text-center leading-[0.76] tracking-[-0.05em] text-[19.5vw] translate-y-[0.08em]">
+          Meezbon
+        </p>
       </div>
     </footer>
   );
