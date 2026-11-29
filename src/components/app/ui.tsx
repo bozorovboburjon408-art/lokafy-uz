@@ -99,11 +99,12 @@ export function Toggle({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 ${
-        checked ? "bg-brand" : "bg-ink/20"
+        checked ? "bg-sun" : "bg-ink/20"
       }`}
     >
+      {/* left-0 anchors the knob: without it a button centres it, and "on" pushes it out over the label. */}
       <span
-        className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${
+        className={`absolute left-0 top-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${
           checked ? "translate-x-7" : "translate-x-1"
         }`}
       />
