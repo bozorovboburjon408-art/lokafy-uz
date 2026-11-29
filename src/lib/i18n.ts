@@ -86,6 +86,7 @@ export const TRANSLATIONS = {
       find: "Mezbon soʻrash",
       welcome: "Marhamat, ichkariga.",
       welcomeNote: "Shohi Zinda, Samarqand",
+      orWord: "yoki",
       waysHeading: "Ichkariga ikki qadam",
       wayDirectTitle: "Mezbonlar bilan tanishing",
       wayDirectBody:
@@ -573,6 +574,7 @@ export const TRANSLATIONS = {
       find: "Request a host",
       welcome: "Come on in.",
       welcomeNote: "Shah-i-Zinda, Samarkand",
+      orWord: "or",
       waysHeading: "Two steps inside",
       wayDirectTitle: "Meet the hosts",
       wayDirectBody:
@@ -1059,6 +1061,7 @@ export const TRANSLATIONS = {
       find: "Найти хозяина",
       welcome: "Проходите, гостем будете.",
       welcomeNote: "Шахи Зинда, Самарканд",
+      orWord: "или",
       waysHeading: "Два шага внутрь",
       wayDirectTitle: "Познакомьтесь с хозяевами",
       wayDirectBody:

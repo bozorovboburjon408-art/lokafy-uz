@@ -234,7 +234,36 @@ export default function LokafyHomePage() {
               {t.home.waysHeading}
             </h2>
 
-            <div className="mt-12 grid md:grid-cols-2 gap-5">
+            <div className="mt-12 grid md:grid-cols-[1fr_auto_1fr] gap-5">
+              <article className="relative overflow-hidden rounded-[24px] p-7 md:p-10 flex flex-col bg-brand-deep">
+                <span className="tag text-white/90">[ {t.home.wayOpenTag} ]</span>
+                <h3 className="mt-6 font-display font-bold text-3xl md:text-[2.5rem] leading-[1.05] tracking-[-0.02em]">
+                  {t.home.wayOpenTitle}
+                </h3>
+                <p className="mt-4 text-white/90 text-lg leading-relaxed max-w-[44ch]">
+                  {t.home.wayOpenBody}
+                </p>
+                <div className="mt-auto pt-10 flex flex-wrap items-center justify-between gap-5">
+                  <div className="flex flex-wrap gap-2">
+                    {CITIES.slice(0, 3).map((c) => (
+                      <span key={c.id} className="glass rounded-full px-3.5 py-1.5 text-sm font-semibold">
+                        {c.name[locale]}
+                      </span>
+                    ))}
+                  </div>
+                  <RollButton href="/request/new">{t.home.wayOpenLink}</RollButton>
+                </div>
+              </article>
+
+              {/* Either way works: a quiet "or" between the two paths. */}
+              <div className="flex md:flex-col items-center justify-center gap-3 text-white/70" aria-hidden>
+                <span className="h-px md:h-auto md:w-px flex-1 bg-white/20" />
+                <span className="grid place-items-center w-12 h-12 rounded-full border border-white/25 font-serif italic text-lg text-white">
+                  {t.home.orWord}
+                </span>
+                <span className="h-px md:h-auto md:w-px flex-1 bg-white/20" />
+              </div>
+
               <article className="glass-dark rounded-[24px] p-7 md:p-10 flex flex-col">
                 <span className="tag text-lake-light">[ {t.home.wayDirectTag} ]</span>
                 <h3 className="mt-6 font-display font-bold text-3xl md:text-[2.5rem] leading-[1.05] tracking-[-0.02em]">
@@ -262,25 +291,6 @@ export default function LokafyHomePage() {
                 </div>
               </article>
 
-              <article className="relative overflow-hidden rounded-[24px] p-7 md:p-10 flex flex-col bg-brand-deep">
-                <span className="tag text-white/90">[ {t.home.wayOpenTag} ]</span>
-                <h3 className="mt-6 font-display font-bold text-3xl md:text-[2.5rem] leading-[1.05] tracking-[-0.02em]">
-                  {t.home.wayOpenTitle}
-                </h3>
-                <p className="mt-4 text-white/90 text-lg leading-relaxed max-w-[44ch]">
-                  {t.home.wayOpenBody}
-                </p>
-                <div className="mt-auto pt-10 flex flex-wrap items-center justify-between gap-5">
-                  <div className="flex flex-wrap gap-2">
-                    {CITIES.slice(0, 3).map((c) => (
-                      <span key={c.id} className="glass rounded-full px-3.5 py-1.5 text-sm font-semibold">
-                        {c.name[locale]}
-                      </span>
-                    ))}
-                  </div>
-                  <RollButton href="/request/new">{t.home.wayOpenLink}</RollButton>
-                </div>
-              </article>
             </div>
           </div>
         </section>
